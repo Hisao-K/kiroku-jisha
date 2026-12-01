@@ -598,6 +598,18 @@
     if (withMeeting) {
       meta.push(el('button', { class: 'link small', text: t.meetingDate + ' ' + t.meetingTitle, onclick: function () { openMeeting(t.meetingId); } }));
     }
+    // 誤って入った TODO を消す（シートの行は残し、一覧に出さなくする）
+    meta.push(el('button', { class: 'link small danger', text: '🗑 削除', 'aria-label': 'この TODO を削除', onclick: function (ev) {
+      var b = ev.currentTarget;
+      if (!confirm('この TODO を削除しますか？\n\n' + t.task)) return;
+      b.disabled = true;
+      api('deleteTodo', { id: t.id }).then(function (res) {
+        if (!res.ok) { b.disabled = false; alert(errText(res)); return; }
+        state.todos = (state.todos || []).filter(function (x) { return x.id !== t.id; });
+        if (state.meeting && state.meeting.todos) state.meeting.todos = state.meeting.todos.filter(function (x) { return x.id !== t.id; });
+        li.remove();
+      }).catch(function (e) { b.disabled = false; alert(errText(e)); });
+    } }));
     var li = el('li', { class: t.done ? 'done' : '' }, [
       el('label', { class: 'check' }, [check, el('span', { class: 'task', text: t.task })]),
       el('div', { class: 'meta' }, meta),
