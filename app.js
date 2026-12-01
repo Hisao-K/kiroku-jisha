@@ -729,7 +729,7 @@
     api('remake', { id: m.id }).then(function (res) {
       idle();
       if (!res.ok) { msg('detail-msg', errText(res), 'err'); return; }
-      msg('detail-msg', '作り直しを受け付けました。家のパソコンが動いている間に進みます。', 'ok');
+      msg('detail-msg', '作り直しを受け付けました。家のパソコンのデスクに「議事録の依頼を片づけて」と頼むと進みます。', 'ok');
       loadMeeting(m.id, true);
     }).catch(function (e) { idle(); msg('detail-msg', errText(e), 'err'); });
   });
