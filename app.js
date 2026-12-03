@@ -16,7 +16,7 @@
     apiUrl: '',
     idToken: '',
     tab: 'upload',
-    file: null,          // 選んだ音声ファイル
+    file: null,          // 選んだ音声（または文字起こし）のファイル
     durationSec: 0,      // 音声から読んだ長さ（読めなければ 0）
     uploading: false,
     lastMeetingId: '',
@@ -353,9 +353,15 @@
     $('file-audio').click();
   });
 
+  /** 文字起こしのファイルか（拡張子で見る。GAS の TextType と同じ並び） */
+  function isTextFile(file) {
+    return /\.(txt|md|vtt|srt|docx|doc)$/i.test(file.name || '');
+  }
+
   /** 音声の長さを読む。読めない形式なら 0（そのときは GAS 側で数える） */
   function audioDuration(file) {
     return new Promise(function (resolve) {
+      if (isTextFile(file)) { resolve(0); return; }
       var url = URL.createObjectURL(file);
       var a = document.createElement('audio');
       var settled = false;
@@ -395,7 +401,7 @@
     var f = state.file;
     $('file-info').hidden = !f;
     if (!f) return;
-    $('file-info').textContent = '🎧 ' + f.name + '（' + mb(f.size) + (state.durationSec ? '・' + minutesText(state.durationSec) : '') + '）';
+    $('file-info').textContent = (isTextFile(f) ? '📝 文字起こし：' : '🎧 ') + f.name + '（' + mb(f.size) + (state.durationSec ? '・' + minutesText(state.durationSec) : '') + '）';
   }
 
   function clearFile() {
@@ -494,7 +500,7 @@
       ['f-title', 'f-attendees', 'f-glossary'].forEach(function (id) { $(id).value = ''; });
     } catch (e) {
       setProgress(null);
-      msg('upload-msg', '音声を送れませんでした。もう一度「送って議事録を作る」を押してください。\n' + errText(e), 'err');
+      msg('upload-msg', 'ファイルを送れませんでした。もう一度「送って議事録を作る」を押してください。\n' + errText(e), 'err');
     } finally {
       state.uploading = false;
       keepAwake(false);
@@ -521,7 +527,7 @@
     if (!quiet) msg('h-msg', '読み込んでいます…');
     return api('list', { q: $('h-q').value.trim() }).then(function (res) {
       if (!res.ok) { msg('h-msg', errText(res), 'err'); return; }
-      msg('h-msg', res.total ? '' : ($('h-q').value.trim() ? '見つかりませんでした。' : 'まだ会議はありません。「登録」から音声を送ってください。'));
+      msg('h-msg', res.total ? '' : ($('h-q').value.trim() ? '見つかりませんでした。' : 'まだ会議はありません。「登録」から録音か文字起こしを送ってください。'));
       renderHistory(res.items);
       if (res.items.some(function (m) { return isWorking(m.status); })) schedulePoll(function () { loadHistory(true); });
     }).catch(function (e) { msg('h-msg', errText(e), 'err'); });
@@ -689,7 +695,7 @@
         j.openIssues.length ? section('保留・持ち越し', [bullets(j.openIssues)]) : null,
         j.nextMeeting ? section('次回', [el('p', { text: j.nextMeeting })]) : null,
         empty.length ? el('p', { class: 'none', text: '該当なし：' + empty.join('、') }) : null,
-        el('p', { class: 'hint', text: 'AI が録音から作った内容です。使う前に確認してください。手直しは下の「議事メモ（Google ドキュメント）」で行えます（この画面には最初に作った内容が出ます）。' }),
+        el('p', { class: 'hint', text: (m.source === 'text' ? 'AI が文字起こしのファイルから作った内容です。' : 'AI が録音から作った内容です。') + '使う前に確認してください。手直しは下の「議事メモ（Google ドキュメント）」で行えます（この画面には最初に作った内容が出ます）。' }),
       ].filter(Boolean));
     } else {
       $('detail-body').replaceChildren();
@@ -702,7 +708,7 @@
       ['NotebookLM でこの会議に質問する', j && j._notebookId ? 'https://notebook.google.com/notebook/' + j._notebookId : ''],
       ['議事メモ（Google ドキュメント）', m.links.minutes],
       ['文字起こし（Google ドキュメント）', m.links.transcript],
-      ['録音（Google ドライブ）', m.links.audio],
+      [m.source === 'text' ? '送った文字起こしのファイル（Google ドライブ）' : '録音（Google ドライブ）', m.links.audio],
       ['この会議のフォルダ', m.links.folder],
     ].filter(function (x) { return safeLink(x[1]); });
     $('detail-links').replaceChildren.apply($('detail-links'), links.map(function (x) {

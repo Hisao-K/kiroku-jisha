@@ -52,18 +52,19 @@
         <button role="tab" data-tab="todo" aria-selected="false">✅ TODO</button>
       </nav>
 
-      <!-- 登録：録音した音声を送る -->
+      <!-- 登録：録音した音声（または文字起こしのファイル）を送る -->
       <div id="tab-upload" class="tab">
-        <p class="hint">会議はスマホの録音アプリで録音してください（iPhone はボイスメモ、Android はレコーダーなど）。録り終えたら、ここで音声ファイルを選んで送ります。送ったあとは、家のパソコンのデスクに「議事録の依頼を片づけて」と頼むと、文字起こし（NotebookLM）と議事メモ（Claude）を作ります。</p>
+        <p class="hint">会議はスマホの録音アプリで録音してください（iPhone はボイスメモ、Android はレコーダーなど）。録り終えたら、ここで音声ファイルを選んで送ります。送ったあとは、家のパソコンのデスクに「議事録の依頼を片づけて」と頼むと、文字起こし（NotebookLM）と議事メモ（Claude）を作ります。ほかで作った文字起こし（txt・Word・字幕の vtt／srt）を送ると、その文字から議事メモを作ります。</p>
         <details class="help">
-          <summary>音声ファイルの選び方</summary>
-          <p><b>iPhone</b>：ボイスメモで録音を開き、「…」→「"ファイル"に保存」で保存します。そのあと下の「音声ファイルを選ぶ」から選びます。</p>
-          <p><b>Android</b>：「音声ファイルを選ぶ」から、録音アプリの保存先（Recordings など）を開いて選びます。</p>
-          <p><b>Google ドライブのアプリから</b>：「受付」フォルダに音声を入れても議事録になります。会議名はファイル名、開催日はファイルを入れた日になります。</p>
+          <summary>ファイルの選び方</summary>
+          <p><b>iPhone</b>：ボイスメモで録音を開き、「…」→「"ファイル"に保存」で保存します。そのあと下の「ファイルを選ぶ」から選びます。</p>
+          <p><b>Android</b>：「ファイルを選ぶ」から、録音アプリの保存先（Recordings など）を開いて選びます。</p>
+          <p><b>文字起こしのファイル</b>：txt・docx・doc・vtt・srt を「ファイルを選ぶ」から選べます。NotebookLM の文字起こしをコピーしてメモ帳に貼り、txt で保存したものも送れます。</p>
+          <p><b>Google ドライブのアプリから</b>：「受付」フォルダに音声・文字起こしのファイルを入れても議事録になります。<b>Google ドキュメントの文字起こしは、受付フォルダに入れてください</b>（ここからは送れません）。会議名はファイル名、開催日はファイルを入れた日になります。</p>
           <p id="inbox-link" hidden><a target="_blank" rel="noopener">受付フォルダを開く</a></p>
         </details>
 
-        <button id="pick" class="shoot">🎙 音声ファイルを選ぶ</button>
+        <button id="pick" class="shoot">🎙 録音・文字起こしのファイルを選ぶ</button>
         <p id="file-info" class="file-info" hidden></p>
 
         <label class="field" for="f-title">会議名</label>
@@ -124,7 +125,7 @@
     </section>
   </main>
 
-  <input id="file-audio" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.oga,.opus,.webm,.flac,.aiff,.aif,.mp4" hidden>
+  <input id="file-audio" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.oga,.opus,.webm,.flac,.aiff,.aif,.mp4,.txt,.md,.vtt,.srt,.docx,.doc,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden>
 
   <div id="busy" class="busy" hidden><div class="spinner"></div><p id="busy-text">処理しています…</p></div>
 
