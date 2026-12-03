@@ -353,9 +353,29 @@
     $('file-audio').click();
   });
 
-  /** 文字起こしのファイルか（拡張子で見る。GAS の TextType と同じ並び） */
+  /** 文字起こしのファイルか（拡張子で見る。GAS の TextType と同じ並び＋パソコンの .gdoc） */
   function isTextFile(file) {
-    return /\.(txt|md|vtt|srt|docx|doc)$/i.test(file.name || '');
+    return /\.(txt|md|vtt|srt|docx|doc|gdoc)$/i.test(file.name || '');
+  }
+
+  /** パソコンの .gdoc（Google ドキュメントへの案内だけのファイル）か */
+  function isGdoc(file) {
+    return /\.gdoc$/i.test(file.name || '');
+  }
+
+  /**
+   * .gdoc から、どのドキュメントかを決める。中身（{"doc_id": "..."} か "url" の /d/<ID>/）を読めれば ID、
+   * 読めなければ名前（.gdoc を外したもの）。今の Google ドライブのパソコン版は .gdoc の中身を読ませない（2026-12-03 確認）
+   * @returns {Promise<{docId?: string, docName?: string}>}
+   */
+  function gdocRef(file) {
+    var name = String(file.name || '').replace(/\.gdoc$/i, '');
+    return file.text().then(function (s) {
+      var j = {};
+      try { j = JSON.parse(s); } catch (e) { /* 中身が JSON でない */ }
+      var id = j.doc_id || ((String(j.url || '').match(/\/d\/([A-Za-z0-9_-]{20,})/) || [])[1]) || '';
+      return id ? { docId: id } : { docName: name };
+    }, function () { return { docName: name }; });
   }
 
   /** 音声の長さを読む。読めない形式なら 0（そのときは GAS 側で数える） */
@@ -479,6 +499,21 @@
     msg('upload-msg', '送り終わるまで、この画面を開いたままにしてください。', '');
     setProgress(0, '準備しています…');
     try {
+      if (isGdoc(file)) {
+        // Google ドキュメントは中身を送らず、ドキュメントの ID を送る（GAS がドライブで写しを作って読む）
+        var docRes = await api('importDoc', Object.assign({
+          title: $('f-title').value.trim(), date: $('f-date').value,
+          attendees: $('f-attendees').value.trim(), glossary: $('f-glossary').value.trim(),
+        }, await gdocRef(file)));
+        if (!docRes.ok) throw new Error(errText(docRes));
+        state.lastMeetingId = docRes.meetingId;
+        setProgress(1, '受け付けました（Google ドキュメント）');
+        msg('upload-msg', '受け付けました。議事メモ・TODO を作っています。\nアプリを閉じても処理は続きます。できあがると履歴の状態が「完了」になります。', 'ok');
+        $('upload-open').hidden = false;
+        clearFile();
+        ['f-title', 'f-attendees', 'f-glossary'].forEach(function (id) { $(id).value = ''; });
+        return;
+      }
       var start = await api('uploadStart', {
         title: $('f-title').value.trim(), date: $('f-date').value,
         attendees: $('f-attendees').value.trim(), glossary: $('f-glossary').value.trim(),

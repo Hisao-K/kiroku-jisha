@@ -59,8 +59,8 @@
           <summary>ファイルの選び方</summary>
           <p><b>iPhone</b>：ボイスメモで録音を開き、「…」→「"ファイル"に保存」で保存します。そのあと下の「ファイルを選ぶ」から選びます。</p>
           <p><b>Android</b>：「ファイルを選ぶ」から、録音アプリの保存先（Recordings など）を開いて選びます。</p>
-          <p><b>文字起こしのファイル</b>：txt・docx・doc・vtt・srt を「ファイルを選ぶ」から選べます。NotebookLM の文字起こしをコピーしてメモ帳に貼り、txt で保存したものも送れます。</p>
-          <p><b>Google ドライブのアプリから</b>：「受付」フォルダに音声・文字起こしのファイルを入れても議事録になります。<b>Google ドキュメントの文字起こしは、受付フォルダに入れてください</b>（ここからは送れません）。会議名はファイル名、開催日はファイルを入れた日になります。</p>
+          <p><b>文字起こしのファイル</b>：txt・docx・doc・vtt・srt を「ファイルを選ぶ」から選べます。NotebookLM の文字起こしをコピーしてメモ帳に貼り、txt で保存したものも送れます。パソコンでは、Google ドライブの中の Google ドキュメント（Meet の文字起こしなど）も選べます（ログインしているアカウントで開けるものだけ）。</p>
+          <p><b>Google ドライブのアプリから</b>：「受付」フォルダに音声・文字起こしのファイル・Google ドキュメントを入れても議事録になります。スマホで Google ドキュメントを送るときは、こちらを使ってください。会議名はファイル名、開催日はファイルを入れた日になります。</p>
           <p id="inbox-link" hidden><a target="_blank" rel="noopener">受付フォルダを開く</a></p>
         </details>
 
@@ -125,7 +125,7 @@
     </section>
   </main>
 
-  <input id="file-audio" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.oga,.opus,.webm,.flac,.aiff,.aif,.mp4,.txt,.md,.vtt,.srt,.docx,.doc,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden>
+  <input id="file-audio" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.oga,.opus,.webm,.flac,.aiff,.aif,.mp4,.txt,.md,.vtt,.srt,.docx,.doc,.gdoc,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden>
 
   <div id="busy" class="busy" hidden><div class="spinner"></div><p id="busy-text">処理しています…</p></div>
 

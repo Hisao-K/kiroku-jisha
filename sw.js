@@ -2,7 +2,7 @@
 // 画面のファイル（HTML・JS・CSS・アイコン）だけを置いておき、電波が弱くてもアプリが開くようにする。
 // 議事録のデータ（GASとのやり取り）は別のサイトあてなので、ここでは扱わない・保存しない。
 // 画面を更新したら VERSION を上げる。
-const VERSION = 'kiroku-jisha-v4';
+const VERSION = 'kiroku-jisha-v5';
 const SHELL = [
   './',
   './index.html',
