@@ -163,3 +163,5 @@ button.link.small { font-size: 14px; padding: 0; text-align: left; }
 /* TODO の削除ボタン */
 button.link.danger { color: #b3261e; margin-left: auto; }
 @media (prefers-color-scheme: dark) { button.link.danger { color: #f2867f; } }
+/* 会議の削除ボタン（詳細のいちばん下・右寄せ） */
+#act-delete { display: block; margin: 20px 0 8px auto; }

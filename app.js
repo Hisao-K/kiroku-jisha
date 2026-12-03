@@ -562,7 +562,8 @@
     if (!quiet) msg('h-msg', '読み込んでいます…');
     return api('list', { q: $('h-q').value.trim() }).then(function (res) {
       if (!res.ok) { msg('h-msg', errText(res), 'err'); return; }
-      msg('h-msg', res.total ? '' : ($('h-q').value.trim() ? '見つかりませんでした。' : 'まだ会議はありません。「登録」から録音か文字起こしを送ってください。'));
+      if (state.flash) { msg('h-msg', state.flash, 'ok'); state.flash = ''; }   // 会議を削除したあとの知らせ
+      else msg('h-msg', res.total ? '' : ($('h-q').value.trim() ? '見つかりませんでした。' : 'まだ会議はありません。「登録」から録音か文字起こしを送ってください。'));
       renderHistory(res.items);
       if (res.items.some(function (m) { return isWorking(m.status); })) schedulePoll(function () { loadHistory(true); });
     }).catch(function (e) { msg('h-msg', errText(e), 'err'); });
@@ -738,6 +739,7 @@
     $('detail-actions').hidden = !j;
     $('act-remake').hidden = !(j && m.links.transcript);
     $('act-transcript').hidden = !(m.links.transcript || m.status === '処理中');
+    $('act-delete').hidden = isWorking(m.status);   // 作っている途中は消せない（完了・エラーのときだけ）
 
     var links = [
       ['NotebookLM でこの会議に質問する', j && j._notebookId ? 'https://notebook.google.com/notebook/' + j._notebookId : ''],
@@ -784,6 +786,25 @@
       if (!res.ok) { msg('detail-msg', errText(res), 'err'); return; }
       msg('detail-msg', '作り直しを受け付けました。家のパソコンのデスクに「議事録の依頼を片づけて」と頼むと進みます。', 'ok');
       loadMeeting(m.id, true);
+    }).catch(function (e) { idle(); msg('detail-msg', errText(e), 'err'); });
+  });
+
+  $('act-delete').addEventListener('click', function () {
+    var m = state.meeting;
+    if (!m) return;
+    if (!confirm('この会議を履歴から削除しますか？\n\n' + m.title + '（' + m.date + '）\n\n' +
+      '・議事メモ、文字起こし、録音（送ったファイル）の入ったフォルダは Google ドライブのゴミ箱に移り、30日たつと消えます。\n' +
+      '・この会議の TODO も一覧から消えます。\n' +
+      '・アプリの履歴には戻せません（30日以内なら、管理者がドライブのゴミ箱からフォルダを戻せます）。')) return;
+    busy('削除しています…');
+    api('deleteMeeting', { id: m.id }).then(function (res) {
+      idle();
+      if (!res.ok) { msg('detail-msg', errText(res), 'err'); return; }
+      stopPoll();
+      state.meeting = null;
+      state.flash = '「' + m.title + '」を削除しました。' + (res.folderLeft ? '（フォルダはゴミ箱へ移せなかったため、ドライブに残っています）' : '');
+      show('main');
+      selectTab('history');
     }).catch(function (e) { idle(); msg('detail-msg', errText(e), 'err'); });
   });
 
