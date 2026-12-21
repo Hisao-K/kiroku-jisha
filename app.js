@@ -358,6 +358,11 @@
     return /\.(txt|md|vtt|srt|docx|doc|gdoc)$/i.test(file.name || '');
   }
 
+  /** 動画か（デスクが音声だけを取り出して文字にする） */
+  function isVideoFile(file) {
+    return /\.(mov|mp4)$/i.test(file.name || '') || /^video\//.test(file.type || '');
+  }
+
   /** パソコンの .gdoc（Google ドキュメントへの案内だけのファイル）か */
   function isGdoc(file) {
     return /\.gdoc$/i.test(file.name || '');
@@ -421,7 +426,7 @@
     var f = state.file;
     $('file-info').hidden = !f;
     if (!f) return;
-    $('file-info').textContent = (isTextFile(f) ? '📝 文字起こし：' : '🎧 ') + f.name + '（' + mb(f.size) + (state.durationSec ? '・' + minutesText(state.durationSec) : '') + '）';
+    $('file-info').textContent = (isTextFile(f) ? '📝 文字起こし：' : (isVideoFile(f) ? '🎬 動画：' : '🎧 ')) + f.name + '（' + mb(f.size) + (state.durationSec ? '・' + minutesText(state.durationSec) : '') + '）';
   }
 
   function clearFile() {
